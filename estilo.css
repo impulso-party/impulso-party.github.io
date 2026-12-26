@@ -69,3 +69,4 @@ footer p{max-width:86ch;margin:auto;font-size:14px;text-align:center;color:#d9d0
 #corre{position:fixed;z-index:9;left:0;bottom:12vh;width:clamp(110px,14vw,190px);pointer-events:none;display:none}#papel{position:fixed;inset:0;z-index:8;width:100%;height:100%;pointer-events:none;display:none}
 #aviso{position:fixed;z-index:10;left:50%;top:70px;translate:-50% 0;width:max-content;max-width:calc(100% - 28px);padding:12px 22px;border-radius:14px;background:#fff;color:var(--tinta);font:400 clamp(19px,2.4vw,26px)/1.2 "Lilita One",sans-serif;text-align:center;box-shadow:0 6px 0 #0004;opacity:0;pointer-events:none;transition:opacity .25s}#aviso.va{opacity:1}
 #pista{font-weight:800;color:var(--menta)!important}
+.chi{align-self:center;justify-self:center;margin:0;padding:8px 18px;border-radius:12px;background:var(--rojo);color:#fff;font:800 18px/1.3 Nunito,system-ui,sans-serif;rotate:-1.5deg}.rs .chi{display:inline-block;margin-bottom:14px;font-size:17px}
