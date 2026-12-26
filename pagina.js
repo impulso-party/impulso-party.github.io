@@ -1,0 +1,67 @@
+// CUANDO ESTÉ LA BETA: poner acá el link del instalador y los botones pasan a "Descargar la beta".
+const DESCARGA = '';
+const PESO = '175 MB';
+
+const $ = id => document.getElementById(id);
+const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch { } };
+const leer = k => { try { return localStorage.getItem(k); } catch { return null; } };
+let idioma = leer('idioma') || ((navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en');
+const T = s => idioma === 'en' ? (EN[s] ?? s) : s;
+const direccion = () => location.href.split('#')[0];
+
+// ---------- minijuegos ----------
+$('mos').innerHTML = JUEGOS.map((j, i) =>
+  `<article style="--c:${j.c}"><video class="loop" src="m/j${i}.mp4" poster="m/j${i}.jpg" muted loop playsinline preload="none"></video><div><h3 data-j="${i},0"></h3><p data-j="${i},1"></p><button type="button" data-abrir="${i}">Mapas y un truco</button></div></article>`).join('');
+
+let abierto = 0;
+function ficha(i) {
+  abierto = (i + JUEGOS.length) % JUEGOS.length;
+  const j = JUEGOS[abierto], [n, d, tit, lista, a, b, truco] = j[idioma], v = $('fv');
+  $('ficha').style.setProperty('--c', j.c);
+  $('ft').textContent = n; $('fd').textContent = d; $('fm').textContent = tit; $('fc').textContent = truco;
+  $('fl').innerHTML = lista.map(x => `<li>${x}</li>`).join('');
+  $('fb').innerHTML = `<span><kbd>A</kbd>${a}</span><span><kbd>B</kbd>${b}</span>`;
+  if (!v.src.endsWith(`m/j${abierto}.mp4`)) { v.poster = `m/j${abierto}.jpg`; v.src = `m/j${abierto}.mp4`; }
+  if (!quieto) v.play().catch(() => { });
+}
+const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
+document.querySelectorAll('[data-abrir]').forEach(b => b.onclick = () => { ficha(+b.dataset.abrir); $('ficha').showModal(); $('ficha').scrollTop = 0; });
+$('fa').onclick = () => ficha(abierto - 1);
+$('fs').onclick = () => ficha(abierto + 1);
+$('fx').onclick = () => $('ficha').close();
+$('ficha').onclick = e => { if (e.target === $('ficha')) $('ficha').close(); };
+$('ficha').onclose = () => $('fv').pause();
+$('ficha').onkeydown = e => { if (e.key === 'ArrowRight') ficha(abierto + 1); if (e.key === 'ArrowLeft') ficha(abierto - 1); };
+
+// ---------- beta ----------
+if (DESCARGA) {
+  document.querySelectorAll('.bajar').forEach(b => { b.href = DESCARGA; b.textContent = 'Descargar la beta'; });
+  document.querySelector('[data-cuando]').textContent = 'Ya. Tocá “Descargar la beta” desde una computadora con Windows. Si aparece un aviso azul, elegí “Más información” y “Ejecutar de todas formas”: sale porque el instalador todavía no tiene firma digital.';
+}
+
+// ---------- idioma ----------
+const textos = [], atributos = [];
+{
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('script,style,.logo,#ficha h3,#fl,#fb,#idioma') || !n.data.trim() ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  while (w.nextNode()) textos.push([w.currentNode, w.currentNode.data.trim(), w.currentNode.data]);
+  document.querySelectorAll('[aria-label],img[alt]').forEach(e => { if (e.id === 'idioma') return; const a = e.hasAttribute('aria-label') ? 'aria-label' : 'alt'; const s = e.getAttribute(a); if (EN[s]) atributos.push([e, a, s]); });
+}
+function traducir() {
+  document.documentElement.lang = idioma === 'en' ? 'en' : 'es-AR';
+  for (const [n, limpio, entero] of textos) n.data = entero.replace(limpio, () => T(limpio));
+  for (const [e, a, s] of atributos) e.setAttribute(a, T(s));
+  document.querySelectorAll('[data-j]').forEach(e => { const [i, k] = e.dataset.j.split(','); e.textContent = JUEGOS[i][idioma][k]; });
+  if (DESCARGA) document.querySelectorAll('[data-nota]').forEach(p => p.textContent = `${idioma === 'en' ? 'Free' : 'Gratis'} · Windows 10 / 11 · ${PESO}`);
+  const b = $('idioma'); b.textContent = idioma === 'en' ? 'ES' : 'EN'; b.lang = idioma === 'en' ? 'es' : 'en'; b.setAttribute('aria-label', idioma === 'en' ? 'Español' : 'English');
+  const t = document.querySelector('#trailer video'), src = idioma === 'en' ? 'm/trailer_en.mp4' : 'm/trailer.mp4'; if (t.getAttribute('src') !== src) t.src = src;
+  $('wa').href = 'https://wa.me/?text=' + encodeURIComponent((idioma === 'en' ? 'Look at this game, we have to play it: ' : 'Miren este juego, lo tenemos que jugar: ') + direccion());
+  if (window.Lago) Lago.idioma();
+}
+$('idioma').onclick = () => { idioma = idioma === 'en' ? 'es' : 'en'; guardar('idioma', idioma); traducir(); };
+traducir();
+
+// ---------- los clips se mueven solo mientras se ven ----------
+if (!quieto) {
+  const ver = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? e.target.play().catch(() => { }) : e.target.pause()), { threshold: .2 });
+  document.querySelectorAll('.loop').forEach(v => ver.observe(v));
+}
