@@ -102,6 +102,7 @@ function traducir() {
   textoClips();
   if (window.Lago) Lago.idioma();
   if (window.Extras) Extras.idioma();
+  if (window.Comentarios) Comentarios.idioma();
 }
 $('idioma').onclick = () => { idioma = idioma === 'en' ? 'es' : 'en'; guardar('idioma', idioma); traducir(); };
 traducir();

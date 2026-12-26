@@ -24,6 +24,7 @@ const JUEGOS = [
 
 // Todo lo demás de la página en inglés. Se busca por el texto en español: si cambiás una frase en index.html, cambiala también acá.
 const EN = {
+  'Opiniones': 'Reviews', '¿Ya lo jugaste? Contanos': 'Played it? Tell us', 'Tu puntaje': 'Your rating', 'Tu apodo': 'Your nickname', 'Tu minijuego favorito': 'Your favourite minigame', 'Tu comentario': 'Your comment', 'Enviar comentario': 'Send comment', 'Leemos cada comentario antes de publicarlo. No pongas datos personales.': 'We read every comment before it goes live. Please leave out personal details.', '1 de 5 estrellas': '1 out of 5 stars', '2 de 5 estrellas': '2 out of 5 stars', '3 de 5 estrellas': '3 out of 5 stars', '4 de 5 estrellas': '4 out of 5 stars', '5 de 5 estrellas': '5 out of 5 stars',
   'Impulso Party': 'Impulso Party',
   'Tráiler': 'Trailer', 'Probá': 'Try it', 'Minijuegos': 'Minigames', 'Celular': 'Phone', 'Preguntas': 'Questions', 'Test': 'Quiz', '¿Y vos quién sos?': 'And who are you?', 'Cinco preguntas por test. Si te ofendés, es porque era verdad.': 'Five questions per quiz. If it hurts, it was true.',
   'Diez minijuegos para empujar, robar y traicionar a tus amigos. De 1 a 4 personas, en la misma pantalla.': 'Ten minigames to shove, rob and betray your friends. For 1 to 4 people, on the same screen.',
