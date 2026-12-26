@@ -54,6 +54,26 @@ if (DESCARGA) {
   document.querySelector('[data-cuando]').textContent = 'Ya. Tocá “Descargar la beta” desde una computadora con Windows. Si aparece un aviso azul, elegí “Más información” y “Ejecutar de todas formas”: sale porque el instalador todavía no tiene firma digital.';
 }
 
+// ---------- contador de descargas ----------
+// GitHub cuenta las descargas solo; acá se suman las de todas las versiones. Si no contesta, el contador no aparece.
+let bajadas = 0;
+function contador() {
+  document.querySelectorAll('[data-baj]').forEach(p => {
+    p.hidden = !(bajadas > 0); if (p.hidden) return;
+    const b = document.createElement('b'); b.textContent = bajadas.toLocaleString(idioma === 'en' ? 'en-US' : 'es-AR');
+    p.replaceChildren(b, idioma === 'en' ? (bajadas === 1 ? ' download so far' : ' downloads so far') : (bajadas === 1 ? ' descarga hasta ahora' : ' descargas hasta ahora'));
+  });
+}
+async function contar() {
+  try { const g = JSON.parse(leer('bajadas')); if (g && Number.isInteger(g.n)) { bajadas = g.n; contador(); if (Date.now() - g.t < 6e5) return; } } catch { }
+  try {
+    const r = await fetch('https://api.github.com/repos/impulso-party/impulso-party.github.io/releases?per_page=100', { credentials: 'omit', referrerPolicy: 'no-referrer' });
+    if (!r.ok) return;
+    const n = (await r.json()).flatMap(v => v.assets).filter(a => /\.(exe|zip)$/i.test(a.name)).reduce((s, a) => s + a.download_count, 0);
+    if (Number.isInteger(n)) { bajadas = n; guardar('bajadas', JSON.stringify({ n, t: Date.now() })); contador(); }
+  } catch { }
+}
+
 // ---------- idioma ----------
 const textos = [], atributos = [];
 {
@@ -75,6 +95,7 @@ function traducir() {
   for (const [e, a, s] of atributos) e.setAttribute(a, T(s));
   document.querySelectorAll('[data-j]').forEach(e => { const [i, k] = e.dataset.j.split(','); e.textContent = JUEGOS[i][idioma][k]; });
   if (DESCARGA) document.querySelectorAll('[data-nota]').forEach(p => p.textContent = `${idioma === 'en' ? 'Free' : 'Gratis'} · Windows 10 / 11 · ${PESO}`);
+  contador();
   const b = $('idioma'); b.textContent = idioma === 'en' ? 'ES' : 'EN'; b.lang = idioma === 'en' ? 'es' : 'en'; b.setAttribute('aria-label', idioma === 'en' ? 'Español' : 'English');
   trailer();
   $('wa').href = 'https://wa.me/?text=' + encodeURIComponent((idioma === 'en' ? 'Look at this game, we have to play it: ' : 'Miren este juego, lo tenemos que jugar: ') + direccion());
@@ -84,3 +105,4 @@ function traducir() {
 }
 $('idioma').onclick = () => { idioma = idioma === 'en' ? 'es' : 'en'; guardar('idioma', idioma); traducir(); };
 traducir();
+contar();

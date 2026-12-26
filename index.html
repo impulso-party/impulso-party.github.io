@@ -1,22 +1,22 @@
 <!DOCTYPE html>
 <html lang="es-AR"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self'; font-src 'self'; connect-src 'self' https://api.github.com; manifest-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Impulso Party</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Diez minijuegos disparatados para 1 a 4 personas en la misma pantalla. Tu celular es el control. Muy pronto en PC.">
+<meta name="description" content="Diez minijuegos disparatados para 1 a 4 personas en la misma pantalla. Tu celular es el control. Beta gratis para PC.">
 <meta property="og:title" content="Impulso Party"><meta property="og:description" content="Diez minijuegos para pelearte con tus amigos. Tu celular es el control."><meta property="og:image" content="https://impulso-party.github.io/m/portada.jpg"><meta property="og:url" content="https://impulso-party.github.io/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1d1638"><link rel="icon" href="m/icono.png">
 <link rel="canonical" href="https://impulso-party.github.io/"><link rel="preload" as="image" href="m/hero.webp" fetchpriority="high"><link rel="preload" as="font" type="font/woff2" href="f/lilita.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="f/nunito.woff2" crossorigin>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Impulso Party","url":"https://impulso-party.github.io/","image":"https://impulso-party.github.io/m/portada.jpg","description":"Party game con diez minijuegos para 1 a 4 personas en la misma pantalla. El celular es el control.","gamePlatform":"PC","operatingSystem":"Windows 10","genre":"Party","inLanguage":["es","en"],"numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":4},"author":{"@type":"Organization","name":"Impulso Apps"}}</script>
-<link rel="stylesheet" href="estilo.css?v=10"></head><body>
+<link rel="stylesheet" href="estilo.css?v=11"></head><body>
 <nav aria-label="Secciones"><a class="an" href="#trailer">Tráiler</a><a href="#proba">Probá</a><a href="#juegos">Minijuegos</a><a href="#quien">Test</a><a class="an" href="#celular">Celular</a><a href="#preguntas">Preguntas</a><button type="button" id="idioma" lang="en" aria-label="English">EN</button></nav>
 <header class="hero"><div class="tit">
 <h1 class="logo" aria-label="Impulso Party"><span class="a" aria-hidden="true">IMPULSO</span><span aria-hidden="true"><i style="color:#ef4656">P</i><i style="color:#4d8dff">A</i><i style="color:#3fc46b">R</i><i style="color:#ffcc33">T</i><i style="color:#ef4656">Y</i></span></h1></div>
 <video class="loop" poster="m/hero.webp" muted loop playsinline preload="none" aria-label="Los cuatro personajes bailando en el escenario"></video>
 <div class="acc"><p class="lema">Diez minijuegos para empujar, robar y traicionar a tus amigos. De 1 a 4 personas, en la misma pantalla.</p>
 <a class="btn bajar" href="#trailer">Mirá el tráiler</a>
-<p class="nota" data-nota>Muy pronto en PC</p>
+<p class="nota" data-nota>Muy pronto en PC</p><p class="baj" data-baj hidden></p>
 </div></header>
 <section class="band tr" id="trailer"><div class="in" style="max-width:1040px"><h2>Eran amigos hasta que empezó la partida</h2>
 <video id="tra" controls playsinline preload="none" ></video></div></section>
@@ -54,13 +54,13 @@
 <details><summary>¿Puedo jugar solo?</summary><p>Sí. La computadora maneja a los otros tres personajes.</p></details>
 <details><summary>¿Cuántos joysticks necesito?</summary><p>Ninguno. Con los celulares alcanza, y si tenés joysticks los podés combinar.</p></details></div>
 <aside class="rq"><h3>Requisitos mínimos</h3><dl><dt>Sistema</dt><dd>Windows 10 de 64 bits</dd><dt>Procesador</dt><dd>4 núcleos</dd><dt>Memoria</dt><dd>8 GB</dd><dt>Placa</dt><dd>DirectX 11 con 2 GB, o integrada (Intel UHD 620, Radeon Vega) en calidad Baja</dd><dt>Disco</dt><dd>1 GB</dd></dl><p>Son estimados: los vamos a ajustar con las pruebas de la beta.</p></aside></div></section>
-<section class="band fin"><h2>¿A quién vas a tirar al agua primero?</h2><a class="btn bajar" href="#trailer">Mirá el tráiler</a><p class="nota" data-nota>Muy pronto en PC</p><p style="margin-top:14px"><a class="btn claro" id="wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/">Mandalo al grupo</a></p></section>
+<section class="band fin"><h2>¿A quién vas a tirar al agua primero?</h2><a class="btn bajar" href="#trailer">Mirá el tráiler</a><p class="nota" data-nota>Muy pronto en PC</p><p class="baj" data-baj hidden></p><p style="margin-top:14px"><a class="btn claro" id="wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/">Mandalo al grupo</a></p></section>
 <footer><div class="in"><p id="pista"></p><div class="ls"><div><img loading="lazy" src="m/impulso_icono.webp" alt=""><img loading="lazy" src="m/impulso_texto.webp" alt="Impulso Apps"></div><img loading="lazy" src="m/power.webp" alt="Power Impresión 3D"></div>
 <p>Los modelos 3D se generaron con Tripo AI y se adaptaron al juego. Para programar se usó también un asistente de IA (Claude).</p>
 <p>Música del tráiler apaisado: “Upbeat Forever”, Kevin MacLeod (incompetech.com), con licencia <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Atribución 4.0</a>.</p></div></footer>
 <canvas id="papel" aria-hidden="true"></canvas><img id="corre" alt=""><div id="aviso" role="status"></div>
-<script src="textos.js?v=10"></script>
-<script src="pagina.js?v=10"></script>
-<script src="empujon.js?v=10"></script>
-<script src="test.js?v=10"></script>
-<script src="extras.js?v=10"></script></body></html>
+<script src="textos.js?v=11"></script>
+<script src="pagina.js?v=11"></script>
+<script src="empujon.js?v=11"></script>
+<script src="test.js?v=11"></script>
+<script src="extras.js?v=11"></script></body></html>
