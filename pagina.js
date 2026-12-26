@@ -34,7 +34,7 @@ function ficha(i) {
   $('ft').textContent = n; $('fd').textContent = d; $('fm').textContent = tit; $('fc').textContent = truco;
   $('fl').innerHTML = lista.map(x => `<li>${x}</li>`).join('');
   $('fb').innerHTML = `<span><kbd>A</kbd>${a}</span><span><kbd>B</kbd>${b}</span>`;
-  if (!v.src.endsWith(`m/j${abierto}.mp4`)) { v.poster = `m/j${abierto}.jpg`; v.src = `m/j${abierto}.mp4`; }
+  if (!v.src.endsWith(`m/g${abierto}.mp4`)) { v.poster = `m/g${abierto}.jpg`; v.src = `m/g${abierto}.mp4`; }
   correr(v);
 }
 document.querySelectorAll('[data-abrir]').forEach(b => b.onclick = () => { $('ficha').showModal(); ficha(+b.dataset.abrir); $('ficha').scrollTop = 0; });
@@ -58,6 +58,14 @@ const textos = [], atributos = [];
   while (w.nextNode()) textos.push([w.currentNode, w.currentNode.data.trim(), w.currentNode.data]);
   document.querySelectorAll('[aria-label],img[alt]').forEach(e => { if (e.id === 'idioma') return; const a = e.hasAttribute('aria-label') ? 'aria-label' : 'alt'; const s = e.getAttribute(a); if (EN[s]) atributos.push([e, a, s]); });
 }
+// en el celu, el tráiler parado; en la compu o en inglés, el apaisado
+const angosto = matchMedia('(max-width:700px) and (orientation:portrait)');
+function trailer() {
+  const v = $('tra'), alto = angosto.matches && idioma === 'es', src = alto ? 'm/trailer_v.mp4' : idioma === 'en' ? 'm/trailer_en.mp4' : 'm/trailer.mp4';
+  if (v.getAttribute('src') === src || (!v.paused && !v.ended && v.dataset.idioma === idioma)) return;
+  v.dataset.idioma = idioma; v.classList.toggle('alto', alto); v.poster = alto ? 'm/trailer_v.jpg' : 'm/trailer.jpg'; v.src = src;
+}
+angosto.addEventListener('change', trailer);
 function traducir() {
   document.documentElement.lang = idioma === 'en' ? 'en' : 'es-AR';
   for (const [n, limpio, entero] of textos) n.data = entero.replace(limpio, () => T(limpio));
@@ -65,7 +73,7 @@ function traducir() {
   document.querySelectorAll('[data-j]').forEach(e => { const [i, k] = e.dataset.j.split(','); e.textContent = JUEGOS[i][idioma][k]; });
   if (DESCARGA) document.querySelectorAll('[data-nota]').forEach(p => p.textContent = `${idioma === 'en' ? 'Free' : 'Gratis'} · Windows 10 / 11 · ${PESO}`);
   const b = $('idioma'); b.textContent = idioma === 'en' ? 'ES' : 'EN'; b.lang = idioma === 'en' ? 'es' : 'en'; b.setAttribute('aria-label', idioma === 'en' ? 'Español' : 'English');
-  const t = document.querySelector('#trailer video'), src = idioma === 'en' ? 'm/trailer_en.mp4' : 'm/trailer.mp4'; if (t.getAttribute('src') !== src) t.src = src;
+  trailer();
   $('wa').href = 'https://wa.me/?text=' + encodeURIComponent((idioma === 'en' ? 'Look at this game, we have to play it: ' : 'Miren este juego, lo tenemos que jugar: ') + direccion());
   textoClips();
   if (window.Lago) Lago.idioma();

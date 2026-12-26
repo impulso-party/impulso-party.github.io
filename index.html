@@ -5,6 +5,8 @@
 <meta name="description" content="Diez minijuegos disparatados para 1 a 4 personas en la misma pantalla. Tu celular es el control. Muy pronto en PC.">
 <meta property="og:title" content="Impulso Party"><meta property="og:description" content="Diez minijuegos para pelearte con tus amigos. Tu celular es el control."><meta property="og:image" content="https://petigrossogabrieladora-eng.github.io/impulso-party/m/portada.jpg"><meta property="og:url" content="https://petigrossogabrieladora-eng.github.io/impulso-party/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1d1638"><link rel="icon" href="m/icono.png">
+<link rel="canonical" href="https://petigrossogabrieladora-eng.github.io/impulso-party/"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="image" href="m/hero.jpg?v=2">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Impulso Party","url":"https://petigrossogabrieladora-eng.github.io/impulso-party/","image":"https://petigrossogabrieladora-eng.github.io/impulso-party/m/portada.jpg","description":"Party game con diez minijuegos para 1 a 4 personas en la misma pantalla. El celular es el control.","gamePlatform":"PC","operatingSystem":"Windows 10","genre":"Party","inLanguage":["es","en"],"numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":4},"author":{"@type":"Organization","name":"Impulso Apps"}}</script>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--noche:#1d1638;--piso:#5a4290;--claro:#fff;--rojo:#d92e40;--azul:#2a66d9;--verde:#1f9a4c;--oro:#ffcc33;--menta:#8cffda;--tinta:#1a1030}
@@ -31,33 +33,37 @@ nav button{min-height:44px;min-width:44px;margin-left:4px;padding:0 10px;border:
 @media(max-width:700px){.hero video{width:100%;aspect-ratio:3/2;-webkit-mask:linear-gradient(transparent,#000 12%,#000 82%,transparent);mask:linear-gradient(transparent,#000 12%,#000 82%,transparent)}}
 .lema{position:relative;z-index:2;max-width:640px;margin:-18px auto 18px;padding:0 16px;font-size:clamp(18px,2.2vw,22px);font-weight:700}
 .nota{margin-top:16px;padding:0 16px;font-weight:700}
+@media(min-width:1000px){.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.28fr);grid-template-rows:1fr auto auto 1fr;column-gap:10px;min-height:min(calc(100svh - 52px),860px,56vw);padding:0;text-align:left;background:radial-gradient(90% 90% at 72% 40%,#33245f,transparent 70%),linear-gradient(#1a1333,#251a47 45%,var(--piso) 88%)}
+.hero .tit{grid-area:2/1;padding-left:max(5vw,calc((100vw - 1240px)/2))}.hero .acc{grid-area:3/1;padding:26px 0 0 max(5vw,calc((100vw - 1240px)/2))}.hero video{grid-area:1/2/5/3;align-self:center;width:100%;height:auto;max-height:100%;aspect-ratio:1080/640;margin:0;object-position:50% 50%;-webkit-mask:linear-gradient(transparent,#000 16%,#000 88%,transparent),linear-gradient(90deg,transparent,#000 16%);mask:linear-gradient(transparent,#000 16%,#000 88%,transparent),linear-gradient(90deg,transparent,#000 16%);-webkit-mask-composite:source-in;mask-composite:intersect}
+.logo{font-size:min(11vw,24vh,176px)}.lema{margin:0 0 24px;padding:0;max-width:30ch;font-size:clamp(20px,1.75vw,25px)}.hero .nota{padding:0}}
 </style>
 <nav aria-label="Secciones"><a class="an" href="#trailer">Tráiler</a><a href="#proba">Probá</a><a href="#juegos">Minijuegos</a><a href="#celular">Celular</a><a href="#preguntas">Preguntas</a><button type="button" id="idioma" lang="en" aria-label="English">EN</button></nav>
-<header class="hero">
-<h1 class="logo" aria-label="Impulso Party"><span class="a" aria-hidden="true">IMPULSO</span><span aria-hidden="true"><i style="color:#ef4656">P</i><i style="color:#4d8dff">A</i><i style="color:#3fc46b">R</i><i style="color:#ffcc33">T</i><i style="color:#ef4656">Y</i></span></h1>
+<header class="hero"><div class="tit">
+<h1 class="logo" aria-label="Impulso Party"><span class="a" aria-hidden="true">IMPULSO</span><span aria-hidden="true"><i style="color:#ef4656">P</i><i style="color:#4d8dff">A</i><i style="color:#3fc46b">R</i><i style="color:#ffcc33">T</i><i style="color:#ef4656">Y</i></span></h1></div>
 <video class="loop" poster="m/hero.jpg?v=2" src="m/hero.mp4" muted loop playsinline preload="metadata" aria-label="Los cuatro personajes bailando en el escenario"></video>
-<p class="lema">Diez minijuegos para empujar, robar y traicionar a tus amigos. De 1 a 4 personas, en la misma pantalla.</p>
+<div class="acc"><p class="lema">Diez minijuegos para empujar, robar y traicionar a tus amigos. De 1 a 4 personas, en la misma pantalla.</p>
 <a class="btn bajar" href="#trailer">Mirá el tráiler</a>
 <p class="nota" data-nota>Muy pronto en PC</p>
-</header>
+</div></header>
 
 <style>
-.tr{background:var(--oro);color:var(--tinta);text-align:center}.tr video{width:100%;aspect-ratio:16/9;margin-top:26px;border-radius:18px;background:#000;box-shadow:0 10px 0 #b57f00}
+.tr{background:var(--oro);color:var(--tinta);text-align:center}.tr video{width:100%;aspect-ratio:16/9;margin-top:26px;border-radius:18px;background:#000;box-shadow:0 10px 0 #b57f00}.tr video.alto{aspect-ratio:9/16;width:min(100%,380px);margin-inline:auto}
 </style>
 <section class="band tr" id="trailer"><div class="in" style="max-width:1040px"><h2>Eran amigos hasta que empezó la partida</h2>
-<video controls playsinline preload="none" poster="m/trailer.jpg" src="m/trailer.mp4"></video></div></section>
+<video id="tra" controls playsinline preload="none" poster="m/trailer.jpg" src="m/trailer.mp4"></video></div></section>
 
 <style>
 .pb{background:var(--azul);text-align:center}.pb p{max-width:52ch;margin:10px auto 0;font-weight:700}
 .pista{position:relative;margin-top:24px;border-radius:18px;overflow:hidden;background:#1a1333;box-shadow:0 10px 0 #163c86}
 .pista canvas{display:block;width:100%;height:clamp(300px,46vw,470px);touch-action:manipulation;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#sonido{position:absolute;right:10px;bottom:10px;z-index:1;min-height:44px;padding:0 14px;border:0;border-radius:12px;background:#120a26cc;color:#fff;font:800 15px Nunito,system-ui,sans-serif;cursor:pointer}
 .mandos{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center;margin-top:30px}
 .mandos button,.claro{border:0;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#empujar{min-width:min(330px,100%);min-height:66px;font-size:25px}
 .claro{background:#fff;box-shadow:0 5px 0 #b9b2cc}.claro:active{box-shadow:0 1px 0 #b9b2cc}#res{min-height:1.6em;font-size:19px}
 </style>
 <section class="band pb" id="proba"><div class="in" style="max-width:1040px"><h2>Probá el empujón</h2>
 <p>Mantené apretado para cargar y soltá con la barra llena. Después, tocá justo cuando toca el agua para que rebote.</p>
-<div class="pista"><canvas id="lago" aria-label="Minijuego: empujá al personaje lo más lejos posible sobre el agua" role="img"></canvas></div>
+<div class="pista"><button type="button" id="sonido"></button><canvas id="lago" aria-label="Minijuego: empujá al personaje lo más lejos posible sobre el agua" role="img"></canvas></div>
 <p id="res" aria-live="polite"></p>
 <div class="mandos"><button class="btn" id="empujar" type="button">Mantené apretado</button><button class="btn claro" id="retar" type="button" hidden>Desafiá a un amigo</button></div>
 </div></section>
@@ -73,11 +79,11 @@ nav button{min-height:44px;min-width:44px;margin-left:4px;padding:0 10px;border:
 
 <style>
 dialog{width:min(980px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:18px;background:var(--c,#333);color:#fff;overflow:auto}dialog::backdrop{background:#0b0618d9}
-.fi{display:grid;grid-template-columns:minmax(0,.82fr) 1fr}.fi video{width:100%;height:100%;aspect-ratio:4/5;object-fit:cover}.fi>div{padding:26px 28px 22px;display:flex;flex-direction:column;gap:16px}
+.fi video{width:100%;aspect-ratio:16/9;max-height:50vh;object-fit:cover}.fi>div{padding:22px 28px 18px;display:grid;grid-template-columns:1fr 1fr;gap:14px 36px}.fi h3,.fi #fd,.pa{grid-column:1/-1}.fi #fd{margin-top:-8px}.fi>div>div:has(#fl){grid-row:span 2}
 .fi h3{font-size:clamp(32px,5vw,46px);padding-right:44px}.fi h4{margin:0 0 4px;font:400 20px "Lilita One",sans-serif;color:var(--oro)}.fi ul{list-style:none;margin:0;padding:0;columns:2;column-gap:20px;font-weight:700}.fi li{break-inside:avoid;padding:2px 0}
 .fi kbd{display:inline-grid;place-items:center;width:32px;height:32px;margin-right:8px;border-radius:50%;background:#fff;color:var(--tinta);font:400 18px "Lilita One",sans-serif}.fi .bo{display:flex;flex-wrap:wrap;gap:8px 22px;font-weight:700}
 .x{position:absolute;top:10px;right:10px;width:48px;height:48px;border:0;border-radius:50%;background:#0006;color:#fff;font:700 26px/1 Nunito,sans-serif;cursor:pointer}.pa{display:flex;justify-content:space-between;gap:10px;margin-top:auto}.pa button{min-height:46px;padding:0 4px;border:0;background:none;color:#fff;font:800 16px Nunito,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
-@media(max-width:700px){.fi{grid-template-columns:minmax(0,1fr)}.fi video{aspect-ratio:16/11;height:auto}.fi>div{padding:20px 18px}}
+@media(max-width:700px){.fi>div{padding:18px;grid-template-columns:minmax(0,1fr)}.fi>div>div:has(#fl){grid-row:auto}}
 </style>
 <dialog id="ficha" aria-labelledby="ft"><div class="fi"><video id="fv" muted loop playsinline></video><div><h3 id="ft"></h3><p id="fd"></p><div><h4 id="fm"></h4><ul id="fl"></ul></div><div><h4>Botones</h4><div class="bo" id="fb"></div></div><div><h4>Un truco</h4><p id="fc"></p></div><div class="pa"><button type="button" id="fa">Anterior</button><button type="button" id="fs">Siguiente</button></div></div></div><button class="x" type="button" id="fx" aria-label="Cerrar">×</button></dialog>
 
@@ -140,8 +146,8 @@ footer p{max-width:86ch;margin:auto;font-size:14px;text-align:center;color:#d9d0
 <section class="band fin"><h2>¿A quién vas a tirar al agua primero?</h2><a class="btn bajar" href="#trailer">Mirá el tráiler</a><p class="nota" data-nota>Muy pronto en PC</p><p style="margin-top:14px"><a class="btn claro" id="wa" target="_blank" rel="noopener" href="https://wa.me/">Mandalo al grupo</a></p></section>
 <footer><div class="in"><div class="ls"><div><img src="m/impulso_icono.png" alt=""><img src="m/impulso_texto.png" alt="Impulso Apps"></div><img src="m/power.png" alt="Power Impresión 3D"></div>
 <p>Los modelos 3D se generaron con Tripo AI y se adaptaron al juego. Para programar se usó también un asistente de IA (Claude).</p>
-<p>Música del tráiler: “Upbeat Forever”, Kevin MacLeod (incompetech.com), con licencia <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Atribución 4.0</a>.</p></div></footer>
+<p>Música del tráiler apaisado: “Upbeat Forever”, Kevin MacLeod (incompetech.com), con licencia <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Atribución 4.0</a>.</p></div></footer>
 
-<script src="textos.js?v=2"></script>
-<script src="pagina.js?v=2"></script>
-<script src="empujon.js?v=2"></script></body></html>
+<script src="textos.js?v=3"></script>
+<script src="pagina.js?v=3"></script>
+<script src="empujon.js?v=3"></script></body></html>

@@ -59,9 +59,9 @@ const EN = {
   'Son estimados: los vamos a ajustar con las pruebas de la beta.': 'These are estimates: we will adjust them with the beta tests.',
   '¿A quién vas a tirar al agua primero?': 'Who are you pushing into the water first?', 'Mandalo al grupo': 'Send it to the group',
   'Los modelos 3D se generaron con Tripo AI y se adaptaron al juego. Para programar se usó también un asistente de IA (Claude).': 'The 3D models were generated with Tripo AI and adapted to the game. An AI assistant (Claude) was also used for programming.',
-  'Música del tráiler: “Upbeat Forever”, Kevin MacLeod (incompetech.com), con licencia': 'Trailer music: “Upbeat Forever”, Kevin MacLeod (incompetech.com), licensed under',
+  'Música del tráiler apaisado: “Upbeat Forever”, Kevin MacLeod (incompetech.com), con licencia': 'Widescreen trailer music: “Upbeat Forever”, Kevin MacLeod (incompetech.com), licensed under',
   'Creative Commons Atribución 4.0': 'Creative Commons Attribution 4.0',
-  'Mantené apretado': 'Hold down', '¡Soltá!': 'Let go!', '¡Tocá al caer!': 'Tap on landing!', 'Otra vez': 'Again', 'Desafiá a un amigo': 'Challenge a friend', 'Copiado: pegalo donde quieras': 'Copied: paste it anywhere',
+  'Mantené apretado': 'Hold down', '¡Soltá!': 'Let go!', '¡Tocá al caer!': 'Tap on landing!', 'Otra vez': 'Again', 'Con sonido': 'Sound on', 'Sin sonido': 'Sound off', 'Desafiá a un amigo': 'Challenge a friend', 'Copiado: pegalo donde quieras': 'Copied: paste it anywhere',
   // para lectores de pantalla
   'Secciones': 'Sections', 'Cerrar': 'Close', 'Los cuatro personajes bailando en el escenario': 'The four characters dancing on stage',
   'Minijuego: empujá al personaje lo más lejos posible sobre el agua': 'Minigame: shove the character as far as you can across the water',

@@ -8,26 +8,46 @@ window.Lago = (() => {
   let record = +(leer('empujon') || 0), gotas = [], ondas = [], cartel = null, corre = false, ant = 0, visible = false;
   const nums = n => idioma === 'en' ? n.toFixed(1) : n.toFixed(1).replace('.', ',');
 
+  // sonidos del juego (se cargan con el primer toque)
+  let audio = null, mudo = leer('mudo') === '1'; const son = {};
+  function oir() {
+    if (mudo) return; try {
+      if (!audio) { audio = new (window.AudioContext || window.webkitAudioContext)(); for (const n of ['charge', 'golpe', 'agua', 'rebote', 'grito', 'bravo']) fetch(`m/s_${n}.mp3`).then(r => r.arrayBuffer()).then(b => audio.decodeAudioData(b)).then(b => son[n] = b).catch(() => { }); }
+      if (audio.state === 'suspended') audio.resume();
+    } catch { }
+  }
+  function sonar(n, vol = 1, tono = 1) { if (mudo || !audio || !son[n]) return; const s = audio.createBufferSource(), v = audio.createGain(); s.buffer = son[n]; s.playbackRate.value = tono; v.gain.value = vol; s.connect(v).connect(audio.destination); s.start(); return s; }
+  const temblar = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch { } };
+  let carg = null; const cortar = () => { try { if (carg) carg.stop(); } catch { } carg = null; };
+  const btSon = $('sonido'), textoSon = () => { btSon.textContent = T(mudo ? 'Sin sonido' : 'Con sonido'); btSon.setAttribute('aria-pressed', String(!mudo)); };
+  btSon.onclick = () => { mudo = !mudo; guardar('mudo', mudo ? '1' : ''); if (mudo) cortar(); else oir(); textoSon(); };
+  // desafío: el link trae la marca del amigo
+  let reto = 0;
+  function leerReto() { const m = /^#reto=(\d{1,4}(?:\.\d)?)$/.exec(location.hash); if (!m) return; reto = +m[1]; res.textContent = avisoReto(); $('proba').scrollIntoView(); }
+  const avisoReto = () => idioma === 'en' ? `You have been challenged: beat ${nums(reto)} m` : `Te desafiaron: superá los ${nums(reto)} m`;
+
   function medir() { const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); esc = Math.max(36, Math.min(H / 6.6, W / 9)); pedir(); }
   const nivel = () => { const c = tc * 1.25 % 2; return c < 1 ? c * c * (3 - 2 * c) : 1 - (c - 1) * (c - 1) * (3 - 2 * (c - 1)); };
-  function texto() { boton.textContent = T(est === 'carga' ? '¡Soltá!' : est === 'vuelo' ? '¡Tocá al caer!' : est === 'fin' ? 'Otra vez' : 'Mantené apretado'); if (est === 'fin') decir(); retar.textContent = T('Desafiá a un amigo'); }
+  function texto() { textoSon(); if (reto && est === 'listo') res.textContent = avisoReto(); boton.textContent = T(est === 'carga' ? '¡Soltá!' : est === 'vuelo' ? '¡Tocá al caer!' : est === 'fin' ? 'Otra vez' : 'Mantené apretado'); if (est === 'fin') decir(); retar.textContent = T('Desafiá a un amigo'); }
   function decir() {
     const n = NOMBRE[idioma][quien], m = nums(metros), nuevo = metros >= record && metros > 0;
+    if (reto) { const g = metros > reto; res.textContent = idioma === 'en' ? `${m} m. ${g ? 'You beat the challenge! Send it back.' : `You are ${nums(reto - metros)} m short.`}` : `${m} m. ${g ? '¡Le ganaste al desafío! Devolvéselo.' : `Te faltan ${nums(reto - metros)} m para ganarle.`}`; return; }
     res.textContent = idioma === 'en' ? `You sent the ${n} flying ${m} m. ${nuevo ? 'New record!' : 'Your record: ' + nums(record) + ' m'}` : `Mandaste al ${n} a ${m} m. ${nuevo ? '¡Récord nuevo!' : 'Tu récord: ' + nums(record) + ' m'}`;
   }
   function apretar() {
-    if (est === 'fin') { if (t - finT < .35) return; let q; do q = 1 + Math.random() * 3 | 0; while (q === quien); quien = q; est = 'listo'; x = y = vx = vy = giro = cam = reb = golpe = 0; gotas = []; ondas = []; cartel = null; res.textContent = ''; }
-    if (est === 'listo') { est = 'carga'; tc = 0; }
+    oir();
+    if (est === 'fin') { if (t - finT < .35) return; let q; do q = 1 + Math.random() * 3 | 0; while (q === quien); quien = q; est = 'listo'; x = y = vx = vy = giro = cam = reb = golpe = 0; gotas = []; ondas = []; cartel = null; res.textContent = reto ? avisoReto() : ''; }
+    if (est === 'listo') { est = 'carga'; tc = 0; cortar(); carg = sonar('charge', .35); }
     else if (est === 'vuelo' && !gastado) { gastado = true; toque = t; }
     texto(); pedir();
   }
   function soltar() {
     if (est !== 'carga') return;
-    carga = nivel(); est = 'vuelo'; golpe = t; const v = 5 + 13.5 * carga; vx = v * .8; vy = v * .62; vg = 3 + carga * 7; sacude = carga * .22; gastado = false; toque = -9;
+    carga = nivel(); est = 'vuelo'; golpe = t; const v = 5 + 13.5 * carga; vx = v * .8; vy = v * .62; vg = 3 + carga * 7; sacude = carga * .22; gastado = false; toque = -9; cortar(); sonar('golpe', .5 + carga * .5); setTimeout(() => sonar('grito', .6, 1.1), 70); temblar(20 + carga * 40);
     if (carga > .95) cartel = [idioma === 'en' ? 'PERFECT!' : '¡PERFECTO!', t];
     texto(); pedir();
   }
-  function soltarNada() { if (est === 'carga') { est = 'listo'; texto(); } }
+  function soltarNada() { if (est === 'carga') { cortar(); est = 'listo'; texto(); } }
   function salpicar(px, f) { for (let i = 0; i < 10 + f * 12; i++) gotas.push([px + (Math.random() - .5) * .8, 0, vx * .35 + (Math.random() - .5) * 5 * f, 2 + Math.random() * 6 * f, .05 + Math.random() * .09]); ondas.push([px, t]); }
   function paso(dt) {
     t += dt; if (est === 'carga') tc += dt; sacude = Math.max(0, sacude - dt);
@@ -35,10 +55,10 @@ window.Lago = (() => {
       x += vx * dt; y += vy * dt; vy -= G * dt; giro += vg * dt;
       if (y <= -ALTO && vy < 0) {
         y = -ALTO; const bien = t - toque < VENT; salpicar(x, Math.min(1.2, vx / 11));
-        if (bien) { reb++; vy = 8.2 * Math.pow(.955, reb); vx *= .955; vg = 9; cartel = [reb > 1 ? '×' + reb : (idioma === 'en' ? 'BOUNCE!' : '¡REBOTE!'), t]; sacude = .1; }
-        else { vy = -vy * .42; vx *= .6; vg *= .6; }
+        if (bien) { reb++; vy = 8.2 * Math.pow(.955, reb); vx *= .955; vg = 9; cartel = [reb > 1 ? '×' + reb : (idioma === 'en' ? 'BOUNCE!' : '¡REBOTE!'), t]; sacude = .1; sonar('rebote', .8, 1 + reb * .06); temblar(18); }
+        else { sonar('agua', Math.min(1, .35 + vx * .05), .95 + Math.random() * .15); vy = -vy * .42; vx *= .6; vg *= .6; }
         gastado = false; toque = -9;
-        if (vx < 2.4 || vy < 1.3) { est = 'fin'; finT = t; metros = Math.max(0, x); if (metros > record) { record = metros; guardar('empujon', record); } decir(); retar.hidden = false; texto(); }
+        if (vx < 2.4 || vy < 1.3) { est = 'fin'; finT = t; metros = Math.max(0, x); if (metros > record) { record = metros; guardar('empujon', record); } if ((reto && metros > reto) || (metros >= record && metros > 20)) sonar('bravo', .6); decir(); retar.hidden = false; texto(); }
       }
     }
     if (est === 'fin') { y = -ALTO - .62 + Math.sin(t * 2.4) * .06; giro += (Math.round(giro / 6.2832) * 6.2832 - giro) * Math.min(1, dt * 7); }
@@ -64,7 +84,9 @@ window.Lago = (() => {
     for (let px = 0; px <= W + 12; px += 12) g.lineTo(px, agua - 3 + Math.sin((px / esc + cam) * 2.1 + t * 2.6) * 3); g.lineTo(W, agua + 8); g.fill();
     // boyas cada 10 metros y la bandera del récord
     for (let m = Math.max(10, Math.floor(cam / 10) * 10 - 10); X(m) < W + 60; m += 10) { const px = X(m), py = agua + Math.sin(m + t * 2) * 3; g.fillStyle = '#ef4656'; g.beginPath(); g.arc(px, py, esc * .22, 0, 7); g.fill(); g.fillStyle = '#fff'; g.fillRect(px - esc * .22, py - esc * .06, esc * .44, esc * .12); letras(m + ' m', px, py + esc * .85, Math.max(15, esc * .42), '#fff'); }
-    if (record > 0) { const px = X(record); if (px > -40 && px < W + 40) { g.fillStyle = '#fff'; g.fillRect(px - 2, agua - esc * 1.7, 4, esc * 1.7); g.fillStyle = '#ffcc33'; g.beginPath(); g.moveTo(px + 2, agua - esc * 1.7); g.lineTo(px + esc * .85, agua - esc * 1.4); g.lineTo(px + 2, agua - esc * 1.1); g.fill(); } }
+    const bandera = (m, color, alto) => { const px = X(m); if (px < -90 || px > W + 40) return; g.fillStyle = '#fff'; g.fillRect(px - 2, agua - esc * alto, 4, esc * alto); g.fillStyle = color; g.beginPath(); g.moveTo(px + 2, agua - esc * alto); g.lineTo(px + esc * .85, agua - esc * (alto - .3)); g.lineTo(px + 2, agua - esc * (alto - .6)); g.fill(); };
+    if (record > 0) bandera(record, '#ffcc33', 1.7);
+    if (reto) { bandera(reto, '#ff5fa2', 2.7); letras(nums(reto) + ' m', X(reto), agua - esc * 2.95, Math.max(16, esc * .45), '#ffb3d2'); }
     // plataforma
     const b = X(.62); if (b > 0) { g.fillStyle = '#3a2766'; g.fillRect(-9, Y(0) + esc * .3, b + 9, H); g.fillStyle = '#ffcc33'; g.fillRect(-9, Y(0), b + 9, esc * .32); g.fillStyle = '#ef4656'; for (let px = b - esc * .5, k = 0; px > -esc; px -= esc, k++) g.fillRect(px, Y(0), esc * .5, esc * .32); }
     for (const o of ondas) { const e = (t - o[1]) / 1.4; g.strokeStyle = '#dff5ff'; g.globalAlpha = 1 - e; g.lineWidth = 3; g.beginPath(); g.ellipse(X(o[0]), agua + 4, esc * (.4 + e * 1.7), esc * (.1 + e * .28), 0, 0, 7); g.stroke(); } g.globalAlpha = 1;
@@ -93,12 +115,13 @@ window.Lago = (() => {
   boton.addEventListener('keyup', ev => { if (ev.key === ' ' || ev.key === 'Enter') soltar(); });
   boton.addEventListener('blur', soltarNada);
   retar.onclick = async () => {
-    const s = idioma === 'en' ? `I shoved the ${NOMBRE.en[quien]} ${nums(metros)} m in Impulso Party. Can you beat me?` : `Mandé al ${NOMBRE.es[quien]} a ${nums(metros)} m en Impulso Party. ¿Me ganás?`, url = direccion() + '#proba';
+    const s = idioma === 'en' ? `I shoved the ${NOMBRE.en[quien]} ${nums(metros)} m in Impulso Party. Can you beat me?` : `Mandé al ${NOMBRE.es[quien]} a ${nums(metros)} m en Impulso Party. ¿Me ganás?`, url = direccion() + '#reto=' + metros.toFixed(1);
     try { if (navigator.share) await navigator.share({ text: s, url }); else { await navigator.clipboard.writeText(s + ' ' + url); retar.textContent = T('Copiado: pegalo donde quieras'); setTimeout(texto, 2200); } }
     catch (e) { if (e.name !== 'AbortError') open('https://wa.me/?text=' + encodeURIComponent(s + ' ' + url), '_blank', 'noopener'); }
   };
   new IntersectionObserver(es => { visible = es[0].isIntersecting; pedir(); }).observe(cv);
   new ResizeObserver(medir).observe(cv);
+  addEventListener('hashchange', leerReto); leerReto();
   texto();
   return { idioma: texto, _: () => ({ est, x, y, vy, metros, record, carga, nivel: nivel(), reb }) };
 })();
