@@ -4,62 +4,94 @@ window.Extras = (() => {
   const el = (tag, props = {}, ...hijos) => { const e = Object.assign(document.createElement(tag), props); e.append(...hijos); return e; };
 
   // ================= TEST =================
-  const TOTAL = 5; let PREG = [], remate = 0;
-  const caja = $('qp'); let paso = 0, votos = [], quien = -1, orden = [], foto = null, dir = '';
+  const TOTAL = 5, caja = $('qp'), tactil = matchMedia('(pointer:coarse)').matches;
+  let hechos = {}; try { hechos = JSON.parse(leer('tests')) || {}; } catch { }
+  let est = 'lista', T1 = TESTS[0], PREG = [], paso = 0, votos = [], orden = [], quien = 0, remate = 0, foto = null, dir = '';
   const mezclar = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const disponibles = () => TESTS.filter(t => t[idioma]);
+  const boton = (cl, tx, fn) => el('button', { type: 'button', className: cl, textContent: tx, onclick: fn });
+  // después de cada cambio, que se vea entero lo nuevo
+  function mostrar(...n) { caja.replaceChildren(...n); }
+  function acomodar() { caja.focus({ preventScroll: true }); const r = caja.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight) scrollBy({ top: r.top - Math.max(64, (innerHeight - r.height) / 2), behavior: 'instant' }); }
+
+  function lista(foco) {
+    est = 'lista'; const ds = disponibles(), ya = ds.filter(t => hechos[t.id] >= 0).length;
+    const g = el('div', { className: 'ts' }, ...ds.map((t, i) => { const h = hechos[t.id], b = boton('', '', () => empezar(t)); b.append(el('b', { textContent: t[idioma][0] }), el('span', { textContent: h >= 0 && t.personajes[h] ? t.personajes[h][idioma][0] : L('Sin hacer', 'Not taken') })); b.style.setProperty('--c', ['#d92e40', '#2a66d9', '#1f9a4c', '#6d43c9'][i % 4]); if (h >= 0) b.classList.add('ya'); return b; }));
+    mostrar(...(ds.length > 1 ? [el('h3', { textContent: ya ? L(`Llevás ${ya} de ${ds.length}`, `${ya} of ${ds.length} done`) : L('Elegí por dónde te damos', 'Pick your poison') })] : []), g); if (foco) acomodar();
+  }
+  function empezar(t) { T1 = t; PREG = mezclar([...t.preguntas]).slice(0, TOTAL); paso = 0; votos = []; foto = null; orden = mezclar([0, 1, 2, 3]); pregunta(true); }
+  function barra() { const ps = el('div', { className: 'paso' }); PREG.forEach((_, i) => ps.append(el('i', { className: i <= paso ? 'ya' : '' }))); ps.setAttribute('role', 'img'); ps.setAttribute('aria-label', L(`Pregunta ${paso + 1} de ${PREG.length}`, `Question ${paso + 1} of ${PREG.length}`)); return ps; }
   function pregunta(foco) {
-    const q = PREG[paso][idioma], op = el('div', { className: 'op' });
-    for (const k of orden) op.append(el('button', { type: 'button', textContent: q[k + 1][0], onclick: () => { votos.push(k); paso++; if (paso < PREG.length) { orden = mezclar([0, 1, 2, 3]); pregunta(true); } else fin(); } }));
-    const ps = el('div', { className: 'paso' }); PREG.forEach((_, i) => ps.append(el('i', { className: i <= paso ? 'ya' : '' }))); ps.setAttribute('role', 'img'); ps.setAttribute('aria-label', L(`Pregunta ${paso + 1} de ${TOTAL}`, `Question ${paso + 1} of ${TOTAL}`));
-    // la chicana por lo que contestaste recién
-    const ch = paso ? el('p', { className: 'chi', textContent: PREG[paso - 1][idioma][votos[paso - 1] + 1][1] }) : '';
-    caja.replaceChildren(ps, ch, el('h3', { textContent: q[0] }), op); if (foco) caja.focus({ preventScroll: true });
+    est = 'pregunta'; const q = PREG[paso][idioma];
+    mostrar(barra(), el('h3', { textContent: q[0] }), el('div', { className: 'op' }, ...orden.map(k => boton('', q[k + 1][0], () => { votos[paso] = k; chicana(true); })))); if (foco) acomodar();
+  }
+  // la chicana va sola, con lo que contestaste arriba: así se entiende de qué se burla
+  function chicana(foco) {
+    est = 'chicana'; const [r, ch] = PREG[paso][idioma][votos[paso] + 1], ult = paso === PREG.length - 1;
+    const sig = boton('btn', ult ? L('Decime quién soy', 'Tell me who I am') : L('Dale, seguí', 'Go on'), () => { if (ult) fin(); else { paso++; orden = mezclar([0, 1, 2, 3]); pregunta(true); } });
+    mostrar(barra(), el('p', { className: 'dij', textContent: r }), el('p', { className: 'chi', textContent: ch }), el('div', {}, sig)); if (foco) { acomodar(); sig.focus({ preventScroll: true }); if (window.Lago) Lago.sonar(ult ? 'bravo' : 'rebote', .5); }
   }
   function fin() {
     const n = [0, 0, 0, 0]; votos.forEach(v => n[v]++); const m = Math.max(...n); quien = votos.slice().reverse().find(v => n[v] === m);   // si empatan, manda la última respuesta
-    remate = Math.random() * 3 | 0; resultado(true);
+    remate = Math.random() * 60 | 0; hechos[T1.id] = quien; guardar('tests', JSON.stringify(hechos)); resultado(true);
   }
   function resultado(nuevo) {
-    const r = PERSONAJES[quien], [n, ds, datos] = r[idioma], d = ds[remate], ult = PREG[TOTAL - 1][idioma][votos[TOTAL - 1] + 1][1], im = el('img', { alt: n, width: 1080, height: 1350 });
-    const mandar = el('button', { type: 'button', className: 'btn', textContent: L('Mandar al grupo', 'Send to the group'), onclick: compartir });
-    const bajar = el('a', { className: 'btn claro', textContent: L('Guardar la foto', 'Save the picture'), download: 'impulso-party.png' });
-    const otra = el('button', { type: 'button', className: 'ot', textContent: L('Hacerlo de nuevo', 'Take it again'), onclick: empezar });
-    caja.replaceChildren(el('div', { className: 'rs' }, im, el('div', {}, el('span', { className: 'chi', textContent: ult }), el('h3', { textContent: n }), el('p', { textContent: d }), el('div', { className: 'bt' }, mandar, bajar, otra))));
-    if (nuevo) { caja.focus({ preventScroll: true }); const y = caja.getBoundingClientRect(); if (y.top < 60 || y.bottom > innerHeight) caja.scrollIntoView({ block: 'center' }); }
-    dibujar(r.c, n, quien, datos).then(b => { foto = b; if (dir) URL.revokeObjectURL(dir); dir = URL.createObjectURL(b); im.src = dir; bajar.href = dir; }).catch(() => { im.remove(); bajar.remove(); });
+    est = 'resultado'; const r = T1.personajes[quien], [n, ds, datos] = r[idioma], im = el('img', { width: 1080, height: 1350, src: `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='5'/%3E`, alt: '' });
+    const mandar = boton('btn', L('Mandar al grupo', 'Send to the group'), compartir), bajar = el('a', { className: 'btn claro', textContent: L('Guardar la foto', 'Save the picture'), download: `impulso-party-${T1.id}.png`, hidden: true });
+    const falta = disponibles().filter(t => !(hechos[t.id] >= 0)), t2 = falta[Math.random() * falta.length | 0];
+    const mas = el('div', { className: 'bt' }, ...(t2 ? [boton('ot', L('Otro: ', 'Next: ') + t2[idioma][0].toLowerCase(), () => empezar(t2))] : []), ...(disponibles().length > 1 ? [boton('ot', L('Ver todos', 'See all'), () => lista(true))] : []), boton('ot', L('Repetir este', 'Take it again'), () => empezar(T1)));
+    mostrar(el('div', { className: 'rs' }, im, el('div', {}, el('h3', { textContent: n }), el('p', { textContent: ds[remate % ds.length] }), el('div', { className: 'bt' }, mandar, bajar), mas)));
+    if (nuevo) acomodar();
+    foto = null; const de = T1; dibujar(r.c, n, quien, datos, T1[idioma][1]).then(b => { if (de !== T1 || est !== 'resultado') return; foto = b; if (dir) URL.revokeObjectURL(dir); dir = URL.createObjectURL(b); im.src = dir; im.alt = n; bajar.href = dir; bajar.hidden = false; }).catch(() => { im.remove(); bajar.remove(); });
   }
   const cargar = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-  async function dibujar(color, nombre, k, datos) {
+  // las caras: se tapa la boca y las cejas del muñeco y se dibuja otra, a cuadraditos
+  function cara(g, k, x, y, e) {
+    const R = (c, a, b, w, h) => { g.fillStyle = c; g.fillRect(x + a * e, y + b * e, w * e, h * e); }, N = '#17101f', piel = ['#d5202f', '#2c62bd', '#1fa045', '#e0b400'][k];
+    R(piel, 88, 125, 46, 14);
+    if (k === 0) { for (let i = 0; i < 6; i++) { R(N, 54 + i * 7, 52 + i * 3, 8, 7); R(N, 160 - i * 7, 52 + i * 3, 8, 7); } R(N, 86, 122, 50, 20); for (let i = 0; i < 4; i++) R('#fff', 90 + i * 11, 126, 9, 12); }
+    if (k === 1) { for (let i = 0; i < 6; i++) { R(N, 54 + i * 7, 66 - i * 3, 8, 6); R(N, 160 - i * 7, 66 - i * 3, 8, 6); } R(N, 90, 126, 42, 6); R(N, 84, 132, 8, 8); R(N, 130, 132, 8, 8); R('#9be4ff', 62, 112, 12, 34); R('#9be4ff', 148, 112, 12, 34); R('#9be4ff', 58, 126, 20, 18); R('#9be4ff', 144, 126, 20, 18); }
+    if (k === 2) { R(piel, 54, 68, 42, 18); R(piel, 126, 68, 42, 18); R(N, 54, 84, 42, 6); R(N, 126, 84, 42, 6); R(N, 126, 56, 42, 7); R(N, 88, 130, 40, 7); R(N, 126, 123, 8, 9); R(N, 132, 116, 8, 9); }
+    if (k === 3) { R(piel, 52, 66, 46, 50); R(piel, 124, 66, 46, 50); for (const a of [58, 130]) for (let i = 0; i < 5; i++) { R(N, a + i * 7, 74 + i * 7, 8, 8); R(N, a + 28 - i * 7, 74 + i * 7, 8, 8); } R(N, 90, 126, 42, 7); R('#ff6b88', 112, 131, 16, 16); }
+  }
+  async function dibujar(color, nombre, k, datos, arribaTxt) {
     const [muneco] = await Promise.all([cargar(`m/r${k}.webp`), document.fonts.load('400 60px "Lilita One"'), document.fonts.load('800 40px Nunito')]);
-    const c = el('canvas', { width: 1080, height: 1350 }), g = c.getContext('2d'), X = 540;
+    const c = el('canvas', { width: 1080, height: 1350 }), g = c.getContext('2d'), X = 540, LI = '"Lilita One",Impact,sans-serif';
+    const caja = (x, y, w, h, r) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); g.fill(); };
+    const entra = (s, tam, max, f) => { do { g.font = f(tam); if (g.measureText(s).width <= max) break; tam -= 2; } while (tam > 20); return tam; };
     g.fillStyle = color; g.fillRect(0, 0, 1080, 1350);
     g.save(); g.translate(X, 760); g.fillStyle = '#ffffff22'; for (let i = 0; i < 14; i++) { g.rotate(Math.PI / 7); g.beginPath(); g.moveTo(0, 0); g.lineTo(-150, -1300); g.lineTo(150, -1300); g.fill(); } g.restore();
-    const letras = (s, y, tam, col, borde = .2) => { g.font = `400 ${tam}px "Lilita One",Impact,sans-serif`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = tam * borde; g.strokeStyle = '#120a26'; g.strokeText(s, X, y); g.fillStyle = col; g.fillText(s, X, y); };
-    letras(L('YO SOY', 'I AM'), 150, 92, '#ffffff');
-    let tam = 132; g.font = `400 ${tam}px "Lilita One",Impact,sans-serif`; const texto = nombre.toUpperCase(), partes = []; let linea = '';
-    for (const p of texto.split(' ')) { const s = linea ? linea + ' ' + p : p; if (g.measureText(s).width > 900 && linea) { partes.push(linea); linea = p; } else linea = s; } partes.push(linea);
-    partes.forEach((s, i) => letras(s, 290 + i * 132, tam, '#ffcc33'));
-    const arriba = 290 + partes.length * 132 - 70, alto = 925 - arriba, ancho = alto * muneco.naturalWidth / muneco.naturalHeight;
-    g.fillStyle = '#0003'; g.beginPath(); g.ellipse(X, 912, ancho * .62, 24, 0, 0, 7); g.fill(); g.drawImage(muneco, X - ancho / 2, arriba, ancho, alto);
-    // la ficha con los datos
-    g.fillStyle = '#120a26'; g.beginPath(); g.roundRect(70, 945, 940, 246, 30); g.fill();
-    datos.forEach(([a, b], i) => { const y = 1014 + i * 68; g.textAlign = 'left'; g.font = '800 41px Nunito,sans-serif'; g.fillStyle = '#fff'; g.fillText(a, 110, y); g.textAlign = 'right'; g.font = '400 45px "Lilita One",Impact,sans-serif'; g.fillStyle = '#ffcc33'; g.fillText(b, 970, y); });
+    const letras = (s, y, tam, col) => { g.font = `400 ${tam}px ${LI}`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = tam * .2; g.strokeStyle = '#120a26'; g.strokeText(s, X, y); g.fillStyle = col; g.fillText(s, X, y); };
+    letras(arribaTxt, 125, entra(arribaTxt, 70, 940, t => `400 ${t}px ${LI}`), '#ffffff');
+    // el nombre en una o dos líneas parejas, lo más grande que entre
+    const pal = nombre.toUpperCase().split(' '); let mejor = [pal.join(' ')], peor = 1e9; g.font = `400 100px ${LI}`;
+    for (let i = 1; i < pal.length; i++) { const a = pal.slice(0, i).join(' '), b = pal.slice(i).join(' '), w = Math.max(g.measureText(a).width, g.measureText(b).width); if (w < peor) { peor = w; mejor = [a, b]; } }
+    const tam = Math.min(...mejor.map(s => entra(s, 136, 940, t => `400 ${t}px ${LI}`))), alt = tam * 1.03; mejor.forEach((s, i) => letras(s, 150 + alt * (i + 1) - tam * .08, tam, '#ffcc33'));
+    const arriba = 150 + alt * mejor.length + 28, alto = 925 - arriba, ancho = alto * muneco.naturalWidth / muneco.naturalHeight;
+    g.fillStyle = '#0003'; g.beginPath(); g.ellipse(X, 912, ancho * .62, 24, 0, 0, 7); g.fill(); g.drawImage(muneco, X - ancho / 2, arriba, ancho, alto); cara(g, k, X - ancho / 2, arriba, alto / muneco.naturalHeight);
+    g.fillStyle = '#120a26'; caja(70, 945, 940, 246, 30);
+    datos.forEach(([a, b], i) => { const y = 1014 + i * 68; g.textAlign = 'left'; g.font = '800 41px Nunito,sans-serif'; g.fillStyle = '#fff'; g.fillText(a, 110, y); const w = g.measureText(a).width; entra(b, 45, 830 - w, t => `400 ${t}px ${LI}`); g.textAlign = 'right'; g.fillStyle = '#ffcc33'; g.fillText(b, 970, y); });
     g.fillStyle = '#120a26'; g.fillRect(0, 1210, 1080, 140);
-    g.font = '400 62px "Lilita One",Impact,sans-serif'; g.textAlign = 'left'; const a = 'IMPULSO ', cs = ['#ef4656', '#4d8dff', '#3fc46b', '#ffcc33', '#ef4656']; let x = X - g.measureText(a + 'PARTY').width / 2;
+    g.font = `400 62px ${LI}`; g.textAlign = 'left'; const a = 'IMPULSO ', cs = ['#ef4656', '#4d8dff', '#3fc46b', '#ffcc33', '#ef4656']; let x = X - g.measureText(a + 'PARTY').width / 2;
     g.fillStyle = '#8cffda'; g.fillText(a, x, 1302); x += g.measureText(a).width; [...'PARTY'].forEach((l, i) => { g.fillStyle = cs[i]; g.fillText(l, x, 1302); x += g.measureText(l).width; });
     return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(), 'image/png'));
   }
+  const cartel = s => decir(s);
   async function compartir() {
-    const n = PERSONAJES[quien][idioma][0].toLowerCase(), url = direccion() + '#quien', text = L(`Me salió que soy ${n}. Hacelo vos, que seguro te sale peor.`, `I got ${n}. Take it, yours will be worse.`);
-    try {
-      const f = foto && new File([foto], 'impulso-party.png', { type: 'image/png' });
-      if (f && navigator.canShare && navigator.canShare({ files: [f] })) return await navigator.share({ files: [f], text: text + ' ' + url });
-      if (navigator.share) return await navigator.share({ text, url });
-    } catch (e) { if (e.name === 'AbortError') return; }
-    open('https://wa.me/?text=' + encodeURIComponent(text + ' ' + url), '_blank', 'noopener,noreferrer');
+    const n = T1.personajes[quien][idioma][0], url = direccion().split('?')[0] + '#test=' + T1.id, text = L(`${T1.es[0]} soy ${n[0].toLowerCase() + n.slice(1)}. Hacelo vos, que seguro te sale peor.`, `I got ${n[0].toLowerCase() + n.slice(1)}. Take it, yours will be worse.`), wa = 'https://wa.me/?text=' + encodeURIComponent(text + ' ' + url);
+    if (tactil && navigator.share) {   // celular: la lista de apps, con la foto
+      try {
+        const f = foto && new File([foto], 'impulso-party.png', { type: 'image/png' });
+        await navigator.share(f && navigator.canShare && navigator.canShare({ files: [f] }) ? { files: [f], text: text + ' ' + url } : { text, url }); return;
+      } catch (e) { if (e.name === 'AbortError') return; }
+    } else if (foto && navigator.clipboard && window.ClipboardItem) {   // compu: copia la foto y abre WhatsApp con el texto
+      try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': foto })]); cartel(L('Foto copiada. En el chat, pegala con Ctrl + V', 'Picture copied. Paste it in the chat with Ctrl + V')); await new Promise(r => setTimeout(r, 1300)); } catch { }
+    }
+    open(wa, '_blank', 'noopener,noreferrer');
   }
-  function empezar(ev) { PREG = mezclar([...PREGUNTAS]).slice(0, TOTAL); paso = 0; votos = []; quien = -1; foto = null; orden = mezclar([0, 1, 2, 3]); pregunta(!!ev); }
-  empezar();
+  // un link puede abrir un test directo: #test=asado
+  function leerTest() { const m = /^#test=([a-z]{2,20})$/.exec(location.hash), t = m && disponibles().find(x => x.id === m[1]); if (!t) return false; $('quien').scrollIntoView({ behavior: 'instant' }); empezar(t); return true; }
+  addEventListener('hashchange', leerTest);
 
   // ================= CARPINCHO =================
   // se esconde en cinco lugares, de a uno; al tocarlo sale corriendo y se muda
@@ -90,5 +122,6 @@ window.Extras = (() => {
     an.onfinish = an.oncancel = () => { corre.style.display = 'none'; corriendo = false; if (antes >= LUGARES.length) hallados = LUGARES.length; esconder(); };
   };
   pista(); esconder();
-  return { idioma() { quien < 0 ? pregunta() : resultado(); pista(); } };
+  if (!leerTest()) lista();
+  return { idioma() { pista(); if (est !== 'lista' && !T1[idioma]) return lista(); ({ lista, pregunta, chicana, resultado })[est](); }, _: () => ({ est, T1, votos }) };
 })();
