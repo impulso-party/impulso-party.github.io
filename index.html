@@ -15,7 +15,7 @@ h2{font-size:clamp(32px,5vw,52px)}h3{font-size:24px}p{margin:0}a{color:inherit}i
 .band{padding:clamp(44px,6vw,84px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:10px 26px;border-radius:14px;background:var(--oro);color:var(--tinta);font:400 21px "Lilita One",Impact,sans-serif;text-decoration:none;box-shadow:0 5px 0 #b57f00}
 .btn:active{transform:translateY(4px);box-shadow:0 1px 0 #b57f00}
-:focus-visible{outline:3px solid var(--menta);outline-offset:3px}html{overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:70px}
+:focus-visible{outline:3px solid var(--menta);outline-offset:3px}html:has(dialog[open]){overflow:hidden}html{overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:70px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style></head><body>
 
@@ -24,17 +24,18 @@ nav{position:sticky;top:0;z-index:5;background:#120a26;display:flex;align-items:
 nav a{display:flex;align-items:center;min-height:44px;padding:0 6px;font-weight:800;text-decoration:none}nav a:hover{color:var(--oro)}
 nav button{min-height:44px;min-width:44px;margin-left:4px;padding:0 10px;border:0;background:none;color:var(--menta);font:800 17px Nunito,system-ui,sans-serif;cursor:pointer}
 @media(max-width:620px){nav a{font-size:15px;padding:0 5px}nav .an{display:none}}
-.hero{position:relative;text-align:center;background:linear-gradient(#1a1333,#251a47 45%,var(--piso) 70%);padding:36px 0 34px}
-.logo{position:relative;z-index:2;font-size:clamp(66px,15vw,168px);line-height:.86;-webkit-text-stroke:clamp(9px,1.5vw,18px) #120a26;paint-order:stroke fill;rotate:-2deg}
+.hero{position:relative;text-align:center;background:linear-gradient(#1a1333,#251a47 45%,var(--piso) 70%);padding:clamp(18px,3.4vh,36px) 0 34px}
+.logo{position:relative;z-index:2;font-size:clamp(66px,min(15vw,19vh),168px);line-height:.86;-webkit-text-stroke:clamp(9px,1.5vw,18px) #120a26;paint-order:stroke fill;rotate:-2deg}
 .logo span{display:block}.logo .a{color:var(--menta);font-size:.84em}.logo i{font-style:normal}
-.hero video{width:100%;height:clamp(230px,44vw,560px);object-fit:cover;object-position:50% 45%;margin-top:clamp(-70px,-5vw,-20px);-webkit-mask:linear-gradient(transparent,#000 22%,#000 80%,transparent);mask:linear-gradient(transparent,#000 22%,#000 80%,transparent)}
-.lema{position:relative;z-index:2;max-width:640px;margin:-6px auto 20px;padding:0 16px;font-size:clamp(18px,2.2vw,22px);font-weight:700}
+.hero video{width:min(100%,1080px,max(118vh,680px));aspect-ratio:2/1;object-fit:cover;object-position:50% 12%;margin:clamp(-46px,-3.4vw,-14px) auto 0;-webkit-mask:linear-gradient(transparent,#000 12%,#000 82%,transparent),linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(transparent,#000 12%,#000 82%,transparent),linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-composite:intersect}
+@media(max-width:700px){.hero video{width:100%;aspect-ratio:3/2;-webkit-mask:linear-gradient(transparent,#000 12%,#000 82%,transparent);mask:linear-gradient(transparent,#000 12%,#000 82%,transparent)}}
+.lema{position:relative;z-index:2;max-width:640px;margin:-18px auto 18px;padding:0 16px;font-size:clamp(18px,2.2vw,22px);font-weight:700}
 .nota{margin-top:16px;padding:0 16px;font-weight:700}
 </style>
 <nav aria-label="Secciones"><a class="an" href="#trailer">Tráiler</a><a href="#proba">Probá</a><a href="#juegos">Minijuegos</a><a href="#celular">Celular</a><a href="#preguntas">Preguntas</a><button type="button" id="idioma" lang="en" aria-label="English">EN</button></nav>
 <header class="hero">
 <h1 class="logo" aria-label="Impulso Party"><span class="a" aria-hidden="true">IMPULSO</span><span aria-hidden="true"><i style="color:#ef4656">P</i><i style="color:#4d8dff">A</i><i style="color:#3fc46b">R</i><i style="color:#ffcc33">T</i><i style="color:#ef4656">Y</i></span></h1>
-<video class="loop" poster="m/hero.jpg" src="m/hero.mp4" muted loop playsinline preload="metadata" aria-label="Los cuatro personajes bailando en el escenario"></video>
+<video class="loop" poster="m/hero.jpg?v=2" src="m/hero.mp4" muted loop playsinline preload="metadata" aria-label="Los cuatro personajes bailando en el escenario"></video>
 <p class="lema">Diez minijuegos para empujar, robar y traicionar a tus amigos. De 1 a 4 personas, en la misma pantalla.</p>
 <a class="btn bajar" href="#trailer">Mirá el tráiler</a>
 <p class="nota" data-nota>Muy pronto en PC</p>
@@ -62,13 +63,13 @@ nav button{min-height:44px;min-width:44px;margin-left:4px;padding:0 10px;border:
 </div></section>
 
 <style>
-.jg{background:#120a26;padding-inline:0;padding-bottom:0}.jg .in{padding:0 max(5vw,16px) 28px}.jg .in p{max-width:60ch;margin-top:10px}
+.jg{background:#120a26;padding-inline:0;padding-bottom:0}.jg .in{padding:0 max(5vw,16px) 28px}.jg .in p{max-width:60ch;margin-top:10px}#clips{min-height:44px;margin-top:6px;padding:0;border:0;background:none;color:var(--menta);font:800 16px Nunito,system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .mos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 .mos article{background:var(--c);display:flex;flex-direction:column}.mos video{width:100%;aspect-ratio:4/5;object-fit:cover}
 .mos div{padding:16px 16px 18px;display:flex;flex-direction:column;flex:1}.mos button{align-self:start;margin-top:auto;min-height:44px;padding:8px 0 0;border:0;background:none;color:inherit;font:800 16px Nunito,system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer;text-align:left}.mos button::after{content:"";position:absolute;inset:0}.mos article{position:relative}.mos article:hover video{filter:brightness(1.18)}.mos article:focus-within{outline:3px solid var(--menta);outline-offset:-3px}.mos p{margin-top:6px;font-size:16px;line-height:1.42;font-weight:700}
 @media(max-width:1000px){.mos{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.mos h3{font-size:21px}.mos div{padding:12px 12px 18px}.mos p{font-size:15px}}
 </style>
-<section class="band jg" id="juegos"><div class="in"><h2>Diez maneras de perder</h2><p>Cada ronda cambia algo: el piso, las reglas, la pelota. Nadie se la sabe de memoria. Tocá uno para ver sus mapas y un truco.</p></div><div class="mos" id="mos"></div></section>
+<section class="band jg" id="juegos"><div class="in"><h2>Diez maneras de perder</h2><p>Cada ronda cambia algo: el piso, las reglas, la pelota. Nadie se la sabe de memoria. Tocá uno para ver sus mapas y un truco.</p><button type="button" id="clips">Pausar los videos</button></div><div class="mos" id="mos"></div></section>
 
 <style>
 dialog{width:min(980px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:18px;background:var(--c,#333);color:#fff;overflow:auto}dialog::backdrop{background:#0b0618d9}
@@ -141,6 +142,6 @@ footer p{max-width:86ch;margin:auto;font-size:14px;text-align:center;color:#d9d0
 <p>Los modelos 3D se generaron con Tripo AI y se adaptaron al juego. Para programar se usó también un asistente de IA (Claude).</p>
 <p>Música del tráiler: “Upbeat Forever”, Kevin MacLeod (incompetech.com), con licencia <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Atribución 4.0</a>.</p></div></footer>
 
-<script src="textos.js"></script>
-<script src="pagina.js"></script>
-<script src="empujon.js"></script></body></html>
+<script src="textos.js?v=2"></script>
+<script src="pagina.js?v=2"></script>
+<script src="empujon.js?v=2"></script></body></html>

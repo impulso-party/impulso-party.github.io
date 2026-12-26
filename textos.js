@@ -33,7 +33,7 @@ const EN = {
   'Mantené apretado para cargar y soltá con la barra llena. Después, tocá justo cuando toca el agua para que rebote.': 'Hold to charge and let go when the bar is full. Then tap right as they hit the water to make them bounce.',
   'Diez maneras de perder': 'Ten ways to lose',
   'Cada ronda cambia algo: el piso, las reglas, la pelota. Nadie se la sabe de memoria. Tocá uno para ver sus mapas y un truco.': 'Every round changes something: the floor, the rules, the ball. Nobody knows it by heart. Tap one to see its maps and a trick.',
-  'Mapas y un truco': 'Maps and a trick', 'Botones': 'Buttons', 'Un truco': 'A trick', 'Anterior': 'Previous', 'Siguiente': 'Next',
+  'Mapas y un truco': 'Maps and a trick', 'Botones': 'Buttons', 'Pausar los videos': 'Pause the videos', 'Mover los videos': 'Play the videos', 'Un truco': 'A trick', 'Anterior': 'Previous', 'Siguiente': 'Next',
   'Tu celular es el control': 'Your phone is the controller',
   'Abrís el juego en la compu': 'Open the game on your computer', 'La compu y los celulares tienen que estar en el mismo wifi.': 'The computer and the phones have to be on the same Wi-Fi.',
   'Escaneás el código QR': 'Scan the QR code', 'Con la cámara del celular. No hay que instalar ninguna aplicación.': 'With your phone camera. There is no app to install.',

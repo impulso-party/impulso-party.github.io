@@ -13,6 +13,19 @@ const direccion = () => location.href.split('#')[0];
 $('mos').innerHTML = JUEGOS.map((j, i) =>
   `<article style="--c:${j.c}"><video class="loop" src="m/j${i}.mp4" poster="m/j${i}.jpg" muted loop playsinline preload="none"></video><div><h3 data-j="${i},0"></h3><p data-j="${i},1"></p><button type="button" data-abrir="${i}">Mapas y un truco</button></div></article>`).join('');
 
+// ---------- clips: se mueven solo mientras se ven, y el visitante los puede pausar ----------
+let quieto = leer('clips') === 'pausa';
+const enPantalla = new Set();
+const correr = v => { if (!quieto && !document.hidden) { v.muted = true; v.play().catch(() => { }); } };
+const correrTodos = () => { enPantalla.forEach(correr); if ($('ficha').open) correr($('fv')); };
+const ver = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { enPantalla.add(e.target); correr(e.target); } else { enPantalla.delete(e.target); e.target.pause(); } }), { threshold: .15 });
+document.querySelectorAll('.loop').forEach(v => ver.observe(v));
+// si el navegador no los dejó arrancar solos (ahorro de batería), arrancan con el primer toque o al volver a la pestaña
+document.addEventListener('visibilitychange', correrTodos);
+document.addEventListener('pointerdown', correrTodos, { once: true });
+const textoClips = () => { $('clips').textContent = T(quieto ? 'Mover los videos' : 'Pausar los videos'); };
+$('clips').onclick = () => { quieto = !quieto; guardar('clips', quieto ? 'pausa' : ''); if (quieto) document.querySelectorAll('.loop,#fv').forEach(v => v.pause()); else correrTodos(); textoClips(); };
+
 let abierto = 0;
 function ficha(i) {
   abierto = (i + JUEGOS.length) % JUEGOS.length;
@@ -22,10 +35,9 @@ function ficha(i) {
   $('fl').innerHTML = lista.map(x => `<li>${x}</li>`).join('');
   $('fb').innerHTML = `<span><kbd>A</kbd>${a}</span><span><kbd>B</kbd>${b}</span>`;
   if (!v.src.endsWith(`m/j${abierto}.mp4`)) { v.poster = `m/j${abierto}.jpg`; v.src = `m/j${abierto}.mp4`; }
-  if (!quieto) v.play().catch(() => { });
+  correr(v);
 }
-const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
-document.querySelectorAll('[data-abrir]').forEach(b => b.onclick = () => { ficha(+b.dataset.abrir); $('ficha').showModal(); $('ficha').scrollTop = 0; });
+document.querySelectorAll('[data-abrir]').forEach(b => b.onclick = () => { $('ficha').showModal(); ficha(+b.dataset.abrir); $('ficha').scrollTop = 0; });
 $('fa').onclick = () => ficha(abierto - 1);
 $('fs').onclick = () => ficha(abierto + 1);
 $('fx').onclick = () => $('ficha').close();
@@ -42,7 +54,7 @@ if (DESCARGA) {
 // ---------- idioma ----------
 const textos = [], atributos = [];
 {
-  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('script,style,.logo,#ficha h3,#fl,#fb,#idioma') || !n.data.trim() ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('script,style,.logo,#ficha h3,#fl,#fb,#idioma,#clips') || !n.data.trim() ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
   while (w.nextNode()) textos.push([w.currentNode, w.currentNode.data.trim(), w.currentNode.data]);
   document.querySelectorAll('[aria-label],img[alt]').forEach(e => { if (e.id === 'idioma') return; const a = e.hasAttribute('aria-label') ? 'aria-label' : 'alt'; const s = e.getAttribute(a); if (EN[s]) atributos.push([e, a, s]); });
 }
@@ -55,13 +67,8 @@ function traducir() {
   const b = $('idioma'); b.textContent = idioma === 'en' ? 'ES' : 'EN'; b.lang = idioma === 'en' ? 'es' : 'en'; b.setAttribute('aria-label', idioma === 'en' ? 'Español' : 'English');
   const t = document.querySelector('#trailer video'), src = idioma === 'en' ? 'm/trailer_en.mp4' : 'm/trailer.mp4'; if (t.getAttribute('src') !== src) t.src = src;
   $('wa').href = 'https://wa.me/?text=' + encodeURIComponent((idioma === 'en' ? 'Look at this game, we have to play it: ' : 'Miren este juego, lo tenemos que jugar: ') + direccion());
+  textoClips();
   if (window.Lago) Lago.idioma();
 }
 $('idioma').onclick = () => { idioma = idioma === 'en' ? 'es' : 'en'; guardar('idioma', idioma); traducir(); };
 traducir();
-
-// ---------- los clips se mueven solo mientras se ven ----------
-if (!quieto) {
-  const ver = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? e.target.play().catch(() => { }) : e.target.pause()), { threshold: .2 });
-  document.querySelectorAll('.loop').forEach(v => ver.observe(v));
-}
