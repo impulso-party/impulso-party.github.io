@@ -11,20 +11,23 @@ const direccion = () => location.href.split('#')[0];
 
 // ---------- minijuegos ----------
 $('mos').innerHTML = JUEGOS.map((j, i) =>
-  `<article style="--c:${j.c}"><video class="loop" src="m/j${i}.mp4" poster="m/j${i}.jpg" muted loop playsinline preload="none"></video><div><h3 data-j="${i},0"></h3><p data-j="${i},1"></p><button type="button" data-abrir="${i}">Mapas y un truco</button></div></article>`).join('');
+  `<article style="--c:${j.c}"><video class="loop" data-n="j${i}" muted loop playsinline preload="none"></video><div><h3 data-j="${i},0"></h3><p data-j="${i},1"></p><button type="button" data-abrir="${i}">Mapas y un truco</button></div></article>`).join('');
 
 // ---------- clips: se mueven solo mientras se ven, y el visitante los puede pausar ----------
-let quieto = leer('clips') === 'pausa';
+let quieto = leer('clips') === 'pausa' || (!!(navigator.connection && navigator.connection.saveData) && leer('clips') !== 'anda');
 const enPantalla = new Set();
-const correr = v => { if (!quieto && !document.hidden) { v.muted = true; v.play().catch(() => { }); } };
+const correr = v => { if (!v.src) return; if (!quieto && !document.hidden) { v.muted = true; v.play().catch(() => { }); } };
 const correrTodos = () => { enPantalla.forEach(correr); if ($('ficha').open) correr($('fv')); };
 const ver = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { enPantalla.add(e.target); correr(e.target); } else { enPantalla.delete(e.target); e.target.pause(); } }), { threshold: .15 });
-document.querySelectorAll('.loop').forEach(v => ver.observe(v));
+// el archivo de cada clip se pide recién cuando está por aparecer
+document.querySelector('.hero video').dataset.n = innerWidth < 700 ? 'hero_c' : 'hero';
+const pedirClip = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; const v = e.target; pedirClip.unobserve(v); v.poster = `m/${v.dataset.n.replace('_c', '')}.webp`; v.src = `m/${v.dataset.n}.mp4`; if (enPantalla.has(v)) correr(v); }), { rootMargin: '500px' });
+document.querySelectorAll('.loop').forEach(v => { pedirClip.observe(v); ver.observe(v); });
 // si el navegador no los dejó arrancar solos (ahorro de batería), arrancan con el primer toque o al volver a la pestaña
 document.addEventListener('visibilitychange', correrTodos);
 document.addEventListener('pointerdown', correrTodos, { once: true });
 const textoClips = () => { $('clips').textContent = T(quieto ? 'Mover los videos' : 'Pausar los videos'); };
-$('clips').onclick = () => { quieto = !quieto; guardar('clips', quieto ? 'pausa' : ''); if (quieto) document.querySelectorAll('.loop,#fv').forEach(v => v.pause()); else correrTodos(); textoClips(); };
+$('clips').onclick = () => { quieto = !quieto; guardar('clips', quieto ? 'pausa' : 'anda'); if (quieto) document.querySelectorAll('.loop,#fv').forEach(v => v.pause()); else correrTodos(); textoClips(); };
 
 let abierto = 0;
 function ficha(i) {
@@ -34,7 +37,7 @@ function ficha(i) {
   $('ft').textContent = n; $('fd').textContent = d; $('fm').textContent = tit; $('fc').textContent = truco;
   $('fl').innerHTML = lista.map(x => `<li>${x}</li>`).join('');
   $('fb').innerHTML = `<span><kbd>A</kbd>${a}</span><span><kbd>B</kbd>${b}</span>`;
-  if (!v.src.endsWith(`m/g${abierto}.mp4`)) { v.poster = `m/g${abierto}.jpg`; v.src = `m/g${abierto}.mp4`; }
+  if (!v.src.endsWith(`m/g${abierto}.mp4`)) { v.poster = `m/g${abierto}.webp`; v.src = `m/g${abierto}.mp4`; }
   correr(v);
 }
 document.querySelectorAll('[data-abrir]').forEach(b => b.onclick = () => { $('ficha').showModal(); ficha(+b.dataset.abrir); $('ficha').scrollTop = 0; });
@@ -54,7 +57,7 @@ if (DESCARGA) {
 // ---------- idioma ----------
 const textos = [], atributos = [];
 {
-  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('script,style,.logo,#ficha h3,#fl,#fb,#idioma,#clips') || !n.data.trim() ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('script,style,.logo,#ficha h3,#fl,#fb,#idioma,#clips,#qp,#pista,#aviso') || !n.data.trim() ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
   while (w.nextNode()) textos.push([w.currentNode, w.currentNode.data.trim(), w.currentNode.data]);
   document.querySelectorAll('[aria-label],img[alt]').forEach(e => { if (e.id === 'idioma') return; const a = e.hasAttribute('aria-label') ? 'aria-label' : 'alt'; const s = e.getAttribute(a); if (EN[s]) atributos.push([e, a, s]); });
 }
@@ -63,7 +66,7 @@ const angosto = matchMedia('(max-width:700px) and (orientation:portrait)');
 function trailer() {
   const v = $('tra'), alto = angosto.matches && idioma === 'es', src = alto ? 'm/trailer_v.mp4' : idioma === 'en' ? 'm/trailer_en.mp4' : 'm/trailer.mp4';
   if (v.getAttribute('src') === src || (!v.paused && !v.ended && v.dataset.idioma === idioma)) return;
-  v.dataset.idioma = idioma; v.classList.toggle('alto', alto); v.poster = alto ? 'm/trailer_v.jpg' : 'm/trailer.jpg'; v.src = src;
+  v.dataset.idioma = idioma; v.classList.toggle('alto', alto); v.poster = alto ? 'm/trailer_v.webp' : 'm/trailer.webp'; v.src = src;
 }
 angosto.addEventListener('change', trailer);
 function traducir() {
@@ -77,6 +80,7 @@ function traducir() {
   $('wa').href = 'https://wa.me/?text=' + encodeURIComponent((idioma === 'en' ? 'Look at this game, we have to play it: ' : 'Miren este juego, lo tenemos que jugar: ') + direccion());
   textoClips();
   if (window.Lago) Lago.idioma();
+  if (window.Extras) Extras.idioma();
 }
 $('idioma').onclick = () => { idioma = idioma === 'en' ? 'es' : 'en'; guardar('idioma', idioma); traducir(); };
 traducir();

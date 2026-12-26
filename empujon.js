@@ -123,5 +123,5 @@ window.Lago = (() => {
   new ResizeObserver(medir).observe(cv);
   addEventListener('hashchange', leerReto); leerReto();
   texto();
-  return { idioma: texto, _: () => ({ est, x, y, vy, metros, record, carga, nivel: nivel(), reb }) };
+  return { idioma: texto, sonar(n, v) { oir(); setTimeout(() => sonar(n, v), son[n] ? 0 : 350); }, _: () => ({ est, x, y, vy, metros, record, carga, nivel: nivel(), reb }) };
 })();

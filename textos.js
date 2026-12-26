@@ -25,7 +25,7 @@ const JUEGOS = [
 // Todo lo demás de la página en inglés. Se busca por el texto en español: si cambiás una frase en index.html, cambiala también acá.
 const EN = {
   'Impulso Party': 'Impulso Party',
-  'Tráiler': 'Trailer', 'Probá': 'Try it', 'Minijuegos': 'Minigames', 'Celular': 'Phone', 'Preguntas': 'Questions',
+  'Tráiler': 'Trailer', 'Probá': 'Try it', 'Minijuegos': 'Minigames', 'Celular': 'Phone', 'Preguntas': 'Questions', 'Test': 'Quiz', '¿Y vos quién sos?': 'And who are you?', 'Cuatro preguntas. Después no vale enojarse.': 'Four questions. No getting mad at the answer.',
   'Diez minijuegos para empujar, robar y traicionar a tus amigos. De 1 a 4 personas, en la misma pantalla.': 'Ten minigames to shove, rob and betray your friends. For 1 to 4 people, on the same screen.',
   'Mirá el tráiler': 'Watch the trailer', 'Muy pronto en PC': 'Coming soon to PC', 'Descargar la beta': 'Download the beta',
   'Eran amigos hasta que empezó la partida': 'They were friends until the game started',
