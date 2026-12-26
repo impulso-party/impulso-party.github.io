@@ -1,5 +1,5 @@
 // CUANDO ESTÉ LA BETA: poner acá el link del instalador y los botones pasan a "Descargar la beta".
-const DESCARGA = 'https://github.com/impulso-party/impulso-party.github.io/releases/download/v0.10.0/Impulso-Party-Beta-0.10.0-Instalador.exe';
+const DESCARGA = 'https://github.com/impulso-party/impulso-party.github.io/releases/download/v0.10.1/Impulso-Party-Beta-0.10.1-Instalador.exe';
 const PESO = '175 MB';
 
 const $ = id => document.getElementById(id);
