@@ -59,7 +59,7 @@ const EN = {
   'DirectX 11 con 2 GB, o integrada (Intel UHD 620, Radeon Vega) en calidad Baja': 'DirectX 11 with 2 GB, or integrated (Intel UHD 620, Radeon Vega) on Low quality', 'Disco': 'Storage', '1 GB': '1 GB',
   'Son estimados: los vamos a ajustar con las pruebas de la beta.': 'These are estimates: we will adjust them with the beta tests.',
   '¿A quién vas a tirar al agua primero?': 'Who are you pushing into the water first?', 'Mandalo al grupo': 'Send it to the group',
-  'Los modelos 3D se generaron con Tripo AI y se adaptaron al juego. Para programar se usó también un asistente de IA (Claude).': 'The 3D models were generated with Tripo AI and adapted to the game. An AI assistant (Claude) was also used for programming.',
+  'El juego se hizo con ayuda de herramientas de inteligencia artificial, como Claude para programar.': 'The game was made with help from artificial intelligence tools, such as Claude for programming.',
   'Música del tráiler apaisado: “Upbeat Forever”, Kevin MacLeod (incompetech.com), con licencia': 'Widescreen trailer music: “Upbeat Forever”, Kevin MacLeod (incompetech.com), licensed under',
   'Creative Commons Atribución 4.0': 'Creative Commons Attribution 4.0',
   'Mantené apretado': 'Hold down', '¡Soltá!': 'Let go!', '¡Tocá al caer!': 'Tap on landing!', 'Otra vez': 'Again', 'Con sonido': 'Sound on', 'Sin sonido': 'Sound off', 'Desafiá a un amigo': 'Challenge a friend', 'Copiado: pegalo donde quieras': 'Copied: paste it anywhere',
